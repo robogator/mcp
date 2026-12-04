@@ -135,7 +135,14 @@
       "namespace": "Npgsql",
       "use": "Connect to and query PostgreSQL databases",
       "note": "Bind passwords via keys, never inline: string connString = \"Host=srv;Database=db;Username=user;Password=\" + keyDefaultFirst. Parameters are positional: use $1, $2 in the SQL and cmd.Parameters.AddWithValue(value) in order. For timestamp with time zone columns, DateTime values must have Kind=Utc or Npgsql throws"
-    }
+    },
+    "telegram": {
+      "nuget": "Telegram.Bot",
+      "version": "22.10.5.1",
+      "namespace": "Telegram.Bot",
+      "use": "Send and receive messages, files and media through the Telegram Bot API",
+      "note": "Bind the bot token via keys, never inline: var bot = new TelegramBotClient(keyDefaultFirst). Method names have no Async suffix (bot.SendMessage(chatId, text), bot.SendDocument(chatId, InputFile.FromStream(stream, \"name.pdf\"))) but still return Tasks, so await them. Types are in Telegram.Bot.Types and enums like ParseMode.Html in Telegram.Bot.Types.Enums. chatId is a long; group and channel IDs are negative. A bot can't message a user until that user has started a chat with it"
+    },
   },
   "powershell approach": [
     "Execution is handled by the hosted PowerShell SDK 7.6.10. The script runs inside the Robogator host process, not in a separate powershell.exe, so it is PowerShell 7 syntax and PowerShell 7 module compatibility",
@@ -338,6 +345,21 @@
     "result": "bool Captured (check this first), string Url, string Method, string Body (raw body, holds the authorization code in an OIDC flow), IReadOnlyDictionary<string, string> Form (body parsed as form-urlencoded with case insensitive keys, read this instead of Body), bool ClosedByUser, bool TimedOut, bool Cancelled, string Error (set only when the browser process died or a navigation failed). Exactly one of Captured, ClosedByUser, TimedOut and Cancelled is true unless Error is set, so branch on Captured and treat everything else as a failure path",
     "example": "WebViewResult signIn = await Script.WebViewAsync(new WebViewRequestOptions\n{\n    Html = authRequestHtml,\n    CaptureUrlContains = \"/oidc/authcode\",\n    Title = \"App sign-in\"\n});\n\nif (!signIn.Captured)\n{\n    if (signIn.Cancelled) { throw new OperationCanceledException(\"The sign-in was cancelled\"); }\n    Console.WriteLineError(\"Sign-in did not complete\");\n    return;\n}\n\nstring code = signIn.Form[\"code\"];\nstring returnedState = signIn.Form[\"state\"];"
   }, 
+  "taskMonitor": {
+    "description": "Check the status of running Tasks from inside a Task script. Returns every Task currently running for the executing user, structured as JSON",
+    "source": "https://wiki.robogator.io/check-the-status-of-running-tasks.html",
+    "appliesTo": "C# only. The wiki documents it with a C# example and has no PowerShell example. Never emit Script.TaskMonitor() in a PowerShell Task. If a Task needs to inspect running Tasks, say so and recommend C#",
+    "method": "Script.TaskMonitor(); Called synchronously, without await. The wiki does not state the C# return type, so do not assume a typed object: treat the result as a JSON string, pass it to JsonDocument.Parse and read the fields by name",
+    "output": {
+      "topLevel": "runningCount (number of running Tasks), currentPid (process id of the executing Robogator instance), runningTasks (array), timestamp",
+      "runningTasksEntry": "taskTitle, accountTitle, taskStart, taskRunningDuration, taskRunningMode, instanceUuid, taskUuid, accountUuid, pid",
+      "completeness": "The wiki states its example output contains every possible JSON field, so no other fields exist",
+      "formats": "taskStart and timestamp are strings in dd.MM.yyyy HH:mm:ss.fff, e.g. 03.12.2026 14:30:27.204. taskRunningDuration is a human-readable string such as 27s or 580ms, not a number, so do not parse it as a TimeSpan. taskRunningMode is a string, e.g. foreground"
+    },
+    "uses": "Avoid starting duplicate work when the same Task is already running (compare taskUuid against currentTaskUuid while the instanceUuid differs), report what else is running in the Account, or wait for a neighbor Task to finish before continuing",
+    "chatOutput": "The result can be shown in the Chat as formatted JSON with the ~ marker, see 'chatFormatting.json'",
+    "example": "using System.Text.Json;\n\nstring monitorJson = Script.TaskMonitor().ToString();\nusing JsonDocument doc = JsonDocument.Parse(monitorJson);\nJsonElement root = doc.RootElement;\n\nConsole.WriteLine(\"Running Tasks: *\" + root.GetProperty(\"runningCount\").ToString() + \"*\");\nforeach (JsonElement t in root.GetProperty(\"runningTasks\").EnumerateArray())\n{\n    Console.WriteLine(t.GetProperty(\"taskTitle\").GetString() + \" in \" + t.GetProperty(\"accountTitle\").GetString() + \", running \" + t.GetProperty(\"taskRunningDuration\").GetString() + \" (\" + t.GetProperty(\"taskRunningMode\").GetString() + \")\");\n}\nConsole.WriteLine(\"~\" + monitorJson + \"~\");"
+  },    
   "keys": [
     "C#: if a single key is needed, use the predefined keyDefaultFirst C# string variable (not a const) to access the required secrets or passwords in the script. If multiple keys are needed, use string key parameter key[\"firstKeyName\"], then string key parameter key[\"secondKeyName\"], and so on. Use this for API keys, passwords, and other secrets",
     "PowerShell: declare $keyDefaultFirst for a single Key, or one param() variable per Key named exactly after the Key. See 'powershellVariables.keyByName' and 'powershellVariables.keyDefaultFirst'",
