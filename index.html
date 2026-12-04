@@ -6,13 +6,14 @@
       "Write the Task in C# unless the user asked for PowerShell or only has PowerShell. See 'languageSelection'",
       "C#: NEVER emit a reference directive. No #r, no #:package, no PackageReference, no dotnet add package. A plain using directive is the only permitted form. See 'references'",
       "Use ONLY the libraries under 'libraries'. If something needed is not there, say so and solve it with standard .NET instead. Never write code against a library that is not listed",
-      "PowerShell: every Robogator variable goes in ONE param() block on the very first line, nothing above it, spelled exactly as in 'powershellVariables'",
+      "PowerShell: every Robogator variable goes in ONE param() block on the very first line, nothing above it, spelled exactly as in 'robogatorVariables'",
       "Secrets come from Keys, never from a Parameter and never hardcoded. C#: keyDefaultFirst or key[\"name\"]. PowerShell: $keyDefaultFirst or $YourKeyName",
       "Chat messages are the only output the user sees. C#: Console.WriteLine. PowerShell: Write-Host. Never emit an empty or whitespace-only message; pass an explicit \"\" if a blank line is truly needed",
       "PowerShell Write-Verbose, Write-Debug, Write-Warning and Write-Progress are OFF by default. Never use them for output the user must see",
       "Cancellation must be coded by hand. C#: Script.CancellationCheck() in silent loops. PowerShell: has no equivalent, so emit a Write-Host inside long loops or the Terminate button will not work",
       "Console.WriteLineError and Script.CancellationCheck are C# only. If the Task needs either, recommend C#",
-      "Tell the user which Parameters and Keys to create on the Task, named exactly as the script expects"
+      "Tell the user which Parameters and Keys to create on the Task, named exactly as the script expects",
+      "Every script feature carries minRobogatorVersion, the first Robogator version it works in. Tell the user the minimum Robogator version the Task needs, which is the highest minRobogatorVersion among the features it uses. See 'versions'"
     ]
   },
   "languageSelection": {
@@ -27,6 +28,13 @@
     "doNotMix": "One Task is one language. Never emit a C# script that shells out to PowerShell, or a PowerShell script that compiles C#, just to work around a missing feature. Pick the language and stay in it",
     "ifUnclear": "If the user has not said which language and nothing above applies, write C# and mention in one line that a PowerShell version is available on request",
     "featureGap": "Two Robogator features documented for C# have no PowerShell equivalent: Script.CancellationCheck() and Console.WriteLineError(). If the Task genuinely needs a silent long-running cancellable loop or a Chat message flagged as 'Error occurred in runtime', say so and recommend C#. See 'cancellation' and 'errorLogging'"
+  },
+  "versions": {
+    "description": "Version information for this specification. Values under 'robogatorVersion' and every 'minRobogatorVersion' tag refer to the Robogator application, not to .NET, C#, PowerShell or any library",
+    "robogatorVersion": "4.2.3",
+    "robogatorVersionMeaning": "The latest Robogator application version this specification is written for",
+    "minRobogatorVersionTag": "'minRobogatorVersion' on a feature item is the first Robogator version in which that feature works. Script code using it fails on older Robogator versions. In the 'keys' and 'parameters' lists the tag is the first list entry, written as 'minRobogatorVersion: x.y.z'",
+    "otherVersions": "dotnetVersion, powerShellSdkVersion, codeLanguageRuntimes and the version of each entry under 'libraries' describe the runtimes and NuGet packages embedded in the Robogator host as of robogatorVersion, not the Robogator application itself"
   },
   "dotnetVersion": "10.0.10",
   "powerShellSdkVersion": "7.6.10",
@@ -67,6 +75,7 @@
   "libraries": {
     "description": "All NuGet libraries available to a Task script in addition to standard .NET. This list is exhaustive. Do not use any library not listed here and never add one via a reference directive - see 'references'. Each entry is preloaded by the host and reached with a plain using directive for the given namespace. The Robogator host references further libraries for its own internal use; those are NOT available to Task scripts, are not listed here, and must never be used. This list describes the C# scripting host, see 'powershellModules' for PowerShell",
     "pdf": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "Syncfusion.Pdf.Net.Core",
       "version": "35.1.40",
       "namespace": "Syncfusion.Pdf",
@@ -74,30 +83,35 @@
       "images": "PdfBitmap is the Syncfusion type for rendering images in a PDF and uses an image stream PdfBitmap image = new PdfBitmap(imageStream), Syncfusion.Pdf does not accept a System.Drawing.Bitmap in the PdfBitmap constructor. It expects either: a Stream, or a file path"
     },
     "htmlToPdf": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "Syncfusion.HtmlToPdfConverter.Net.Windows",
       "version": "35.1.40",
       "namespace": "Syncfusion.HtmlConverter (not Syncfusion.PDF.HtmlConverter)",
       "use": "Convert HTML to PDF"
     },
     "ocr": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "Syncfusion.PDF.OCR.Net.Core",
       "version": "35.1.40",
       "namespace": "Syncfusion.OCRProcessor",
       "use": "OCR text from scanned PDFs"
     },
     "pdfToImage": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "Syncfusion.PdfToImageConverter.Net",
       "version": "35.1.40",
       "namespace": "Syncfusion.Pdf.Parsing",
       "use": "Render PDF pages to images"
     },
     "sqlServer": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "Microsoft.Data.SqlClient",
       "version": "7.1.2",
       "namespace": "Microsoft.Data.SqlClient",
       "use": "Connect to and query SQL Server databases"
     },
     "browserAutomation": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "Microsoft.Playwright",
       "version": "1.65.2",
       "namespace": "Microsoft.Playwright",
@@ -105,6 +119,7 @@
       "note": "Requires browser binaries in the runtime. If not preinstalled, run Microsoft.Playwright.Program.Main(new string[]{\"install\"}) once before launching a browser. This is the only supported way to drive a browser from a Task"
     },
     "microsoftGraph": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "Microsoft.Graph",
       "version": "6.11.1",
       "namespace": "Microsoft.Graph",
@@ -112,24 +127,28 @@
       "note": "Authenticate by building GraphServiceClient with a credential from Azure.Identity, e.g. new ClientSecretCredential(tenantId, clientId, clientSecret)"
     },
     "azureIdentity": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "Azure.Identity",
       "version": "1.21.0",
       "namespace": "Azure.Identity",
       "use": "Credential types (ClientSecretCredential, DefaultAzureCredential, etc.) for Microsoft Graph and other Azure SDK clients"
     },
     "outlookMessages": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "MsgReader",
       "version": "6.2.1",
       "namespace": "MsgReader.Outlook",
       "use": "Parse Outlook .msg and .eml files (subject, body, attachments)"
     },
     "ssh": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "SSH.NET",
       "version": "2026.0.1",
       "namespace": "Renci.SshNet",
       "use": "SSH command execution, SFTP and SCP file transfer"
     },
     "postgreSql": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "Npgsql",
       "version": "11.0.0",
       "namespace": "Npgsql",
@@ -137,6 +156,7 @@
       "note": "Bind passwords via keys, never inline: string connString = \"Host=srv;Database=db;Username=user;Password=\" + keyDefaultFirst. Parameters are positional: use $1, $2 in the SQL and cmd.Parameters.AddWithValue(value) in order. For timestamp with time zone columns, DateTime values must have Kind=Utc or Npgsql throws"
     },
     "telegram": {
+      "minRobogatorVersion": "4.2.3",
       "nuget": "Telegram.Bot",
       "version": "22.10.5.1",
       "namespace": "Telegram.Bot",
@@ -147,7 +167,7 @@
   "powershell approach": [
     "Execution is handled by the hosted PowerShell SDK 7.6.10. The script runs inside the Robogator host process, not in a separate powershell.exe, so it is PowerShell 7 syntax and PowerShell 7 module compatibility",
     "THE SINGLE MOST IMPORTANT RULE: every Robogator proprietary variable the script uses (Parameters, Keys, Task and Account context, neighbor and followed Task lists, license days) MUST be declared in ONE param() block on the very first line of the script. Nothing may precede it, not even a comment. Only after that declaration are the variables usable in the lines below. The wiki repeats this sentence in every single PowerShell article: to access Robogator proprietary variables with PowerShell, you have to first initialize all variables on the first line of the script and after that it is possible to access the variables in the underlying script lines",
-    "The variable names inside param() are not free choice. They are bound by name by the host, they are case-sensitive, and the exact spellings are listed under 'powershellVariables'",
+    "The variable names inside param() are not free choice. They are bound by name by the host, they are case-sensitive, and the exact spellings are listed under 'robogatorVariables'",
     "The script is a plain script body. Do not wrap the logic in a function that is never called, and do not emit a module manifest",
     "Do not create separate modules for reusable logic. Keep all code inside the single Task script to maximize portability and eliminate dependency headaches. This is the platform's documented best practice",
     "Do not attempt multithreading inside one Task. To run work in parallel, clone the Task and start the clones together. This is the platform's documented best practice and gives better handling, scalability, error tracking and more predictable behavior",
@@ -160,68 +180,96 @@
     "Do not call exit or [Environment]::Exit. Let the script run to its end so Robogator can close the Trail cleanly",
     "Avoid Read-Host, Pause, and anything else that waits for console input. A Task runs unattended and will hang"
   ],
-  "powershellVariables": {
-    "description": "Every Robogator value available to a PowerShell Task, with the exact host-bound variable name. All of them are declared in the same single first-line param() block and are read only",
-    "declarationRule": "param() must be the very first line. Declare only the variables the script actually uses, comma separated",
-    "combinedExample": "param($SourceFolder, $keyDefaultFirst, $CurrentTaskTitle, $neighborTasks)",
+  "robogatorVariables": {
+    "description": "Every Robogator value available to a Task script. C# and PowerShell reach the same values, only the way to access them differs. All values are read only",
+    "csharp": "Predefined by the host, no declaration needed. The Task and Account context values are properties on Script, e.g. Script.CurrentTaskUuid. keyDefaultFirst, key[\"name\"], param[\"name\"], neighborTasks, followed and licenseExpiresInDays are used directly by name",
+    "powershell": "Every variable the script uses must be declared in ONE param() block on the very first line, nothing above it. Declare only the variables the script actually uses, comma separated. The names are bound by the host and case-sensitive",
+    "powershellCombinedExample": "param($SourceFolder, $keyDefaultFirst, $CurrentTaskTitle, $neighborTasks)",
     "parameters": {
-      "declaration": "param($TaskParameter)",
-      "access": "$TaskParameter",
-      "naming": "The variable name must match the Parameter name configured on the Task exactly, including case. TaskParameter is only the wiki's example name. Always state in the response which Parameter names the user must create on the Task",
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "param[\"TaskParameter\"]",
+      "csharpExample": "Console.WriteLine(param[\"TaskParameter\"]);",
+      "powershellDeclaration": "param($TaskParameter)",
+      "powershellAccess": "$TaskParameter",
+      "powershellExample": "param($TaskParameter)\nWrite-Host $TaskParameter",
+      "naming": "The C# key and the PowerShell variable name must match the Parameter name configured on the Task exactly, including case. TaskParameter is only the wiki's example name. Always state in the response which Parameter names the user must create on the Task",
       "readOnly": "Parameters are read only and cannot be reassigned during the Task script runtime",
-      "typing": "Parameters arrive as strings. Cast explicitly where a number or date is needed, for example [int]$MaxAgeDays",
-      "secrets": "Never pass API keys, passwords or other secrets through a Parameter. Use Keys",
-      "example": "param($TaskParameter)\nWrite-Host $TaskParameter"
+      "typing": "Parameters arrive as strings. Convert explicitly where a number or date is needed, for example int.Parse(param[\"MaxAgeDays\"]) in C# or [int]$MaxAgeDays in PowerShell",
+      "secrets": "Never pass API keys, passwords or other secrets through a Parameter. Use Keys"
     },
     "keyByName": {
-      "declaration": "param($MyKey)",
-      "access": "$MyKey",
-      "naming": "The variable name must match the name of the Key added to the Task. MyKey is only the wiki's example name",
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "key[\"MyKey\"], returns the secret as a string",
+      "csharpExample": "Console.WriteLine(\"MyKey is: \" + key[\"MyKey\"]);",
+      "powershellDeclaration": "param($MyKey)",
+      "powershellAccess": "$MyKey",
+      "powershellExample": "param($MyKey)\nWrite-Host \"MyKey is: \" $MyKey",
+      "naming": "The C# key and the PowerShell variable name must match the name of the Key added to the Task. MyKey is only the wiki's example name",
       "storage": "Key secrets are stored as hash values in the Robogator database and are only available as decoded values during script runtime",
-      "prerequisite": "The Key must first be added to the Task in Robogator, otherwise the variable is not bound",
-      "example": "param($MyKey)\nWrite-Host \"MyKey is: \" $MyKey"
+      "prerequisite": "The Key must first be added to the Task in Robogator, otherwise the value is not available"
     },
     "keyDefaultFirst": {
-      "declaration": "param($keyDefaultFirst)",
-      "access": "$keyDefaultFirst",
-      "use": "Returns the first Key secret set on the Task, whichever Key that currently is. Prefer this when the Task uses exactly one Key, because the script does not need editing if the Key on the Task is swapped",
-      "example": "param($keyDefaultFirst)\nWrite-Host \"First secure key value of this task is: \" $keyDefaultFirst"
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "keyDefaultFirst, a string variable (not a const)",
+      "csharpExample": "Console.WriteLine(\"First secure key value of this task is: \" + keyDefaultFirst);",
+      "powershellDeclaration": "param($keyDefaultFirst)",
+      "powershellAccess": "$keyDefaultFirst",
+      "powershellExample": "param($keyDefaultFirst)\nWrite-Host \"First secure key value of this task is: \" $keyDefaultFirst",
+      "use": "Returns the first Key secret set on the Task, whichever Key that currently is. Prefer this when the Task uses exactly one Key, because the script does not need editing if the Key on the Task is swapped"
     },
     "currentTaskUuid": {
-      "declaration": "param($CurrentTaskUuid)",
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "Script.CurrentTaskUuid",
+      "powershellDeclaration": "param($CurrentTaskUuid)",
       "returns": "string, e.g. 888cec5b-6615-4e3d-80ed-8a328a4f71ba"
     },
     "currentTaskTitle": {
-      "declaration": "param($CurrentTaskTitle)",
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "Script.CurrentTaskTitle",
+      "powershellDeclaration": "param($CurrentTaskTitle)",
       "returns": "string, the current Task title"
     },
     "currentAccountUuid": {
-      "declaration": "param($CurrentAccountUuid)",
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "Script.CurrentAccountUuid",
+      "powershellDeclaration": "param($CurrentAccountUuid)",
       "returns": "string, e.g. 75839be4-89e9-4c00-b507-e7e9418e3e62"
     },
     "currentAccountTitle": {
-      "declaration": "param($CurrentAccountTitle)",
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "Script.CurrentAccountTitle",
+      "powershellDeclaration": "param($CurrentAccountTitle)",
       "returns": "string, the current Account title"
     },
     "currentInstanceUuid": {
-      "declaration": "param($CurrentInstanceUuid)",
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "Script.CurrentInstanceUuid",
+      "powershellDeclaration": "param($CurrentInstanceUuid)",
       "returns": "string, e.g. fbfa8388-7a23-46a9-a318-7f86f4b96955. Identifies the started run, not the Task definition"
     },
     "neighborTasks": {
-      "declaration": "param($neighborTasks)",
-      "returns": "array of Task uuid strings: every Task in the Account except the executing Task itself",
-      "example": "param($neighborTasks)\nforeach ($uuid in $neighborTasks) {\n    Write-Host $uuid\n}"
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "neighborTasks",
+      "csharpExample": "foreach (string uuid in neighborTasks)\n{\n    Console.WriteLine(uuid);\n}",
+      "powershellDeclaration": "param($neighborTasks)",
+      "powershellExample": "param($neighborTasks)\nforeach ($uuid in $neighborTasks) {\n    Write-Host $uuid\n}",
+      "returns": "array of Task uuid strings: every Task in the Account except the executing Task itself"
     },
     "followed": {
-      "declaration": "param($followed)",
-      "returns": "array of Task uuid strings that this Task will trigger after it finishes. The list is unique, so a Task reachable both directly and through a Followed by Account appears only once",
-      "example": "param($followed)\nforeach ($uuid in $followed) {\n    Write-Host $uuid\n}"
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "followed",
+      "csharpExample": "foreach (string uuid in followed)\n{\n    Console.WriteLine(uuid);\n}",
+      "powershellDeclaration": "param($followed)",
+      "powershellExample": "param($followed)\nforeach ($uuid in $followed) {\n    Write-Host $uuid\n}",
+      "returns": "array of Task uuid strings that this Task will trigger after it finishes. The list is unique, so a Task reachable both directly and through a Followed by Account appears only once"
     },
     "licenseExpiresInDays": {
-      "declaration": "param($licenseExpiresInDays)",
+      "minRobogatorVersion": "4.2.3",
+      "csharp": "licenseExpiresInDays, a plain variable, no brackets",
+      "powershellDeclaration": "param($licenseExpiresInDays)",
       "returns": "integer, remaining days on the current Master Plan license, e.g. 21. Always -1 when the Beginner Plan is active"
     },
-    "exactSpelling": "Names are case-sensitive and bound by the host. Note the lowercase first letter on $keyDefaultFirst, $neighborTasks, $followed and $licenseExpiresInDays, against the uppercase $CurrentTaskUuid, $CurrentTaskTitle, $CurrentAccountUuid, $CurrentAccountTitle, $CurrentInstanceUuid"
+    "exactSpelling": "Names are case-sensitive and bound by the host. C#: the context values are uppercase properties on Script (Script.CurrentTaskUuid, Script.CurrentTaskTitle, Script.CurrentAccountUuid, Script.CurrentAccountTitle, Script.CurrentInstanceUuid), while keyDefaultFirst, key, param, neighborTasks, followed and licenseExpiresInDays are lowercase and have no Script prefix. PowerShell: note the lowercase first letter on $keyDefaultFirst, $neighborTasks, $followed and $licenseExpiresInDays, against the uppercase $CurrentTaskUuid, $CurrentTaskTitle, $CurrentAccountUuid, $CurrentAccountTitle, $CurrentInstanceUuid"
   },
   "powershellModules": {
     "description": "How libraries reach a PowerShell Task",
@@ -241,28 +289,33 @@
   "chatMessages": {
     "description": "Robogator Chat messages are another term for console output messages. Console.WriteLine in C# and Write-Host in PowerShell both produce them",
     "powershell": {
+      "minRobogatorVersion": "4.2.3",
       "method": "Write-Host \"Hello World!\"",
       "behavior": "The preferred way to write to the Robogator Chat with PowerShell. One call produces one Chat message"
     },
     "csharp": {
+      "minRobogatorVersion": "4.2.3",
       "method": "Console.WriteLine(\"Hello World!\");"
     }
   },
   "chatFormatting": {
     "description": "Special inline markers in Chat message content that Robogator renders in the Chat message. Documented separately and identically for C# and PowerShell",
     "links": {
+      "minRobogatorVersion": "4.2.3",
       "marker": "%",
       "usage": "Wrap a link with % at the start and % at the end to make it a one-click action. Works for web links and local file/folder paths. Robogator decides automatically whether to open the standard browser (web link), open Explorer (folder), or open the default app (file)",
       "powershellExample": "Write-Host \"Open the web link %https://robogator.io% or a local directory %C:\\temp%\"",
       "csharpExample": "Console.WriteLine(@\"Open the web link %https://robogator.io% or a local directory %C:\\temp%\");"
     },
     "bold": {
+      "minRobogatorVersion": "4.2.3",
       "marker": "*",
       "usage": "Wrap a part of the message with * at the start and * at the end to render that part in bold",
       "powershellExample": "Write-Host \"Hello *World!* is bold\"",
       "csharpExample": "Console.WriteLine(\"Hello *World!* is bold\");"
     },
     "json": {
+      "minRobogatorVersion": "4.2.3",
       "marker": "~",
       "usage": "Wrap a serialized JSON string with ~ at the start and ~ at the end to render it as fully formatted, visually appealing JSON in the Chat message",
       "powershellExample": "$obj = [ordered]@{\n    name = \"Dundee\"\n    age = 27\n    city = \"Zurich\"\n    is_student = $false\n}\n$response = $obj | ConvertTo-Json -Compress\nWrite-Host \"~$response~\"",
@@ -277,24 +330,28 @@
     "settingsChangeProcedure": "Settings view, type true or false into the labeled setting, press enter, value turns green on success. Requires designer mode on, and a Robogator restart before the change takes effect",
     "modes": {
       "debug": {
+        "minRobogatorVersion": "4.2.3",
         "setting": "009 PowerShell debug mode",
         "default": "deactivated",
         "code": "$DebugPreference = \"Continue\"\nWrite-Debug \"This is a debug message\"",
         "note": "$DebugPreference must be set to Continue in the script as well, otherwise PowerShell itself suppresses the message"
       },
       "verbose": {
+        "minRobogatorVersion": "4.2.3",
         "setting": "010 PowerShell verbose mode",
         "default": "deactivated",
         "code": "$VerbosePreference = \"Continue\"\nWrite-Verbose \"This is a verbose message\"",
         "note": "$VerbosePreference must be set to Continue in the script as well"
       },
       "warning": {
+        "minRobogatorVersion": "4.2.3",
         "setting": "011 PowerShell warning mode",
         "default": "deactivated",
         "code": "Write-Warning \"This is a warning message\"",
         "note": "No preference variable needed, warnings are shown by PowerShell by default and only the Robogator Setting gates them"
       },
       "progress": {
+        "minRobogatorVersion": "4.2.3",
         "setting": "012 PowerShell progress mode",
         "default": "deactivated",
         "code": "Write-Progress \"This is a progress message\"",
@@ -303,6 +360,7 @@
     }
   },
   "cancellation": {
+    "minRobogatorVersion": "4.2.3",
     "description": "Support the kill switch that cancels a running script at runtime. You may need to manually place cancellation stops in the script",
     "appliesToEveryLanguage": "Cancellation logic must be implemented manually inside each Task script. If a Task was started in the current Robogator instance but does not stop after Terminate Task is clicked, the cancellation logic is not set up correctly in the script",
     "default": "Every Chat message creation checks for an ongoing cancellation by default. This is what makes a Write-Host or Console.WriteLine call double as a cancellation checkpoint",
@@ -319,6 +377,7 @@
     }
   },
   "errorLogging": {
+    "minRobogatorVersion": "4.2.3",
     "description": "Manually set the state of a Chat message to 'Error occurred in runtime' while still writing a message to the Chat. Use this to log partial errors during a running Task without necessarily aborting it",
     "csharp": {
       "method": "Console.WriteLineError(\"This is an error\");",
@@ -338,6 +397,7 @@
   "webView": {
     "description": "Open a pop-up WebView window during script runtime so a person can complete an interactive web flow, typically an OIDC or Microsoft Entra ID sign-in. Running it inside Robogator avoids the policy restrictions that block browser automation in hardened environments. This is not browser automation, for scripted or headless browsing use Microsoft.Playwright",
     "source": "https://wiki.robogator.io/open-webview-popup-window-during-csharp-script-runtime-csharp.html",
+    "minRobogatorVersion": "4.2.3",
     "appliesTo": "C# only. No PowerShell equivalent exists, never emit Script.WebViewAsync in a PowerShell Task. If a Task needs a sign-in popup, say so and recommend C#",
     "method": "WebViewResult result = await Script.WebViewAsync(new WebViewRequestOptions { ... }); It is async and must be awaited",
     "constraints": "Only opens while Robogator runs in the foreground, otherwise InvalidOperationException, so not for unattended or service runs. Each Task gets its own window. Terminating the Task closes the window and returns Cancelled = true, so no CancellationCheck is needed around it. Secrets come from Keys, and a captured code or token is never written to the Chat",
@@ -348,6 +408,7 @@
   "taskMonitor": {
     "description": "Check the status of running Tasks from inside a Task script. Returns every Task currently running for the executing user, structured as JSON",
     "source": "https://wiki.robogator.io/check-the-status-of-running-tasks.html",
+    "minRobogatorVersion": "4.2.3",
     "appliesTo": "C# only. The wiki documents it with a C# example and has no PowerShell example. Never emit Script.TaskMonitor() in a PowerShell Task. If a Task needs to inspect running Tasks, say so and recommend C#",
     "method": "string monitorJson = Script.TaskMonitor(); Synchronous, no await. Returns a JSON string. Parse it with JsonDocument.Parse and read the fields by name",
     "output": {
@@ -356,18 +417,20 @@
       "completeness": "The wiki states its example output contains every possible JSON field, so no other fields exist",
       "formats": "taskStart and timestamp are strings in dd.MM.yyyy HH:mm:ss.fff, e.g. 03.12.2026 14:30:27.204. taskRunningDuration is a human-readable string such as 27s or 580ms, not a number, so do not parse it as a TimeSpan. taskRunningMode is a string, e.g. foreground"
     },
-    "uses": "Avoid starting duplicate work when the same Task is already running (compare taskUuid against currentTaskUuid while the instanceUuid differs), report what else is running in the Account, or wait for a neighbor Task to finish before continuing",
+    "uses": "Avoid starting duplicate work when the same Task is already running (compare taskUuid against Script.CurrentTaskUuid while the instanceUuid differs from Script.CurrentInstanceUuid), report what else is running in the Account, or wait for a neighbor Task to finish before continuing",
     "chatOutput": "The result can be shown in the Chat as formatted JSON with the ~ marker, see 'chatFormatting.json'",
     "example": "using System.Text.Json;\n\nstring monitorJson = Script.TaskMonitor().ToString();\nusing JsonDocument doc = JsonDocument.Parse(monitorJson);\nJsonElement root = doc.RootElement;\n\nConsole.WriteLine(\"Running Tasks: *\" + root.GetProperty(\"runningCount\").ToString() + \"*\");\nforeach (JsonElement t in root.GetProperty(\"runningTasks\").EnumerateArray())\n{\n    Console.WriteLine(t.GetProperty(\"taskTitle\").GetString() + \" in \" + t.GetProperty(\"accountTitle\").GetString() + \", running \" + t.GetProperty(\"taskRunningDuration\").GetString() + \" (\" + t.GetProperty(\"taskRunningMode\").GetString() + \")\");\n}\nConsole.WriteLine(\"~\" + monitorJson + \"~\");"
   },    
   "keys": [
+    "minRobogatorVersion: 4.2.3",
     "C#: if a single key is needed, use the predefined keyDefaultFirst C# string variable (not a const) to access the required secrets or passwords in the script. If multiple keys are needed, use string key parameter key[\"firstKeyName\"], then string key parameter key[\"secondKeyName\"], and so on. Use this for API keys, passwords, and other secrets",
-    "PowerShell: declare $keyDefaultFirst for a single Key, or one param() variable per Key named exactly after the Key. See 'powershellVariables.keyByName' and 'powershellVariables.keyDefaultFirst'",
+    "PowerShell: declare $keyDefaultFirst for a single Key, or one param() variable per Key named exactly after the Key. See 'robogatorVariables.keyByName' and 'robogatorVariables.keyDefaultFirst'",
     "Never hardcode a password, token or secret in a Task script. Key secrets are encrypted in a local database and decrypted only when needed, which also makes Task scripts safe to share. Hardcoded credentials expose the secret to anyone with the script"
   ],
   "parameters": [
+    "minRobogatorVersion: 4.2.3",
     "C#: access Robogator string parameters dynamically via param[\"ParameterKey\"]. The key is a string, not a constant, and should either be defined by the user or provided in the response so the user knows how to name the Robogator parameter. Do not use it for sensitive keys and secrets, use keys instead",
-    "PowerShell: see 'powershellVariables.parameters'"
+    "PowerShell: see 'robogatorVariables.parameters'"
   ],
   "powershellSkeleton": {
     "description": "The shape every PowerShell Task should follow",
