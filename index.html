@@ -349,7 +349,7 @@
     "description": "Check the status of running Tasks from inside a Task script. Returns every Task currently running for the executing user, structured as JSON",
     "source": "https://wiki.robogator.io/check-the-status-of-running-tasks.html",
     "appliesTo": "C# only. The wiki documents it with a C# example and has no PowerShell example. Never emit Script.TaskMonitor() in a PowerShell Task. If a Task needs to inspect running Tasks, say so and recommend C#",
-    "method": "Script.TaskMonitor(); Called synchronously, without await. The wiki does not state the C# return type, so do not assume a typed object: treat the result as a JSON string, pass it to JsonDocument.Parse and read the fields by name",
+    "method": "string monitorJson = Script.TaskMonitor(); Synchronous, no await. Returns a JSON string. Parse it with JsonDocument.Parse and read the fields by name",
     "output": {
       "topLevel": "runningCount (number of running Tasks), currentPid (process id of the executing Robogator instance), runningTasks (array), timestamp",
       "runningTasksEntry": "taskTitle, accountTitle, taskStart, taskRunningDuration, taskRunningMode, instanceUuid, taskUuid, accountUuid, pid",
