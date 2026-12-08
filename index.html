@@ -33,6 +33,7 @@
     "description": "Version information for this specification. Values under 'robogatorVersion' and every 'minRobogatorVersion' tag refer to the Robogator application, not to .NET, C#, PowerShell or any library",
     "robogatorVersion": "4.2.3",
     "robogatorVersionMeaning": "The latest Robogator application version this specification is written for",
+    "runtime": "Robogator 4.2.3 runs every Task, C# and PowerShell alike, inside a host built on .NET 10 (net10.0, exact version under 'dotnetVersion'). Task code may use any .NET 10 base class library API. Do not assume .NET 10 APIs exist on Robogator versions older than 4.2.0",
     "minRobogatorVersionTag": "'minRobogatorVersion' on a feature item is the first Robogator version in which that feature works. Script code using it fails on older Robogator versions. In the 'keys' and 'parameters' lists the tag is the first list entry, written as 'minRobogatorVersion: x.y.z'",
     "otherVersions": "dotnetVersion, powerShellSdkVersion, codeLanguageRuntimes and the version of each entry under 'libraries' describe the runtimes and NuGet packages embedded in the Robogator host as of robogatorVersion, not the Robogator application itself"
   },
