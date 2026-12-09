@@ -34,18 +34,20 @@
     "robogatorVersion": "4.2.3",
     "robogatorVersionMeaning": "The latest Robogator application version this specification is written for",
     "runtime": "Robogator 4.2.3 runs every Task, C# and PowerShell alike, inside a host built on .NET 10 (net10.0, exact version under 'dotnetVersion'). Task code may use any .NET 10 base class library API. Do not assume .NET 10 APIs exist on Robogator versions older than 4.2.0",
+    "csharpLanguageVersion": "C# 14 (LanguageVersion.CSharp14)",
     "minRobogatorVersionTag": "'minRobogatorVersion' on a feature item is the first Robogator version in which that feature works. Script code using it fails on older Robogator versions. In the 'keys' and 'parameters' lists the tag is the first list entry, written as 'minRobogatorVersion: x.y.z'",
     "otherVersions": "dotnetVersion, powerShellSdkVersion, codeLanguageRuntimes and the version of each entry under 'libraries' describe the runtimes and NuGet packages embedded in the Robogator host as of robogatorVersion, not the Robogator application itself"
   },
   "dotnetVersion": "10.0.10",
   "powerShellSdkVersion": "7.6.10",
   "codeLanguageRuntimes": {
-    "csharp": "Microsoft.CodeAnalysis.CSharp.Scripting (5.12.0)",
+    "csharp": "Microsoft.CodeAnalysis.CSharp.Scripting (5.12.0) , C# 14",
     "powershell": "Microsoft.PowerShell.SDK (7.6.10)",
     "note": "These are the two script runtimes the Robogator host embeds. A Task is one or the other"
   },
   "c# approach": [
     "Execution is handled by the Roslyn scripting engine, Microsoft.CodeAnalysis.CSharp.Scripting 5.12.0",
+    "Scripts compile as C# 14 (LanguageVersion.CSharp14). C# 15 features (union types, closed hierarchies, labeled break/continue, extension indexers, collection expression arguments) are not available because Robogator runs on .NET 10.",
     "Skip classes and namespaces, use top-level functions instead",
     "Using statements should include braces {} explicitly declare variable types instead of var",
     "When using async, always await to ensure the script completes before proceeding",
