@@ -417,21 +417,21 @@
     "example": "WebViewResult signIn = await Script.WebViewAsync(new WebViewRequestOptions\n{\n    Html = authRequestHtml,\n    CaptureUrlContains = \"/oidc/authcode\",\n    Title = \"App sign-in\"\n});\n\nif (!signIn.Captured)\n{\n    if (signIn.Cancelled) { throw new OperationCanceledException(\"The sign-in was cancelled\"); }\n    Console.WriteLineError(\"Sign-in did not complete\");\n    return;\n}\n\nstring code = signIn.Form[\"code\"];\nstring returnedState = signIn.Form[\"state\"];"
   }, 
   "taskMonitor": {
-    "description": "Check the status of running Tasks from inside a Task script. Returns every Task currently running for the executing user, structured as JSON",
+    "description": "Check the status of running Tasks from inside a Task script. Returns every Task currently running globally for the executing user, across all running Robogator app instances, not only the instance that runs the script, structured as JSON",
     "source": "https://wiki.robogator.io/check-the-status-of-running-tasks.html",
     "minRobogatorVersion": "4.2.3",
     "appliesTo": "C# only. The wiki documents it with a C# example and has no PowerShell example. Never emit Script.TaskMonitor() in a PowerShell Task. If a Task needs to inspect running Tasks, say so and recommend C#",
     "method": "string monitorJson = Script.TaskMonitor(); Synchronous, no await. Returns a JSON string. Parse it with JsonDocument.Parse and read the fields by name",
     "output": {
-      "topLevel": "runningCount (number of running Tasks), currentPid (process id of the executing Robogator instance), runningTasks (array), timestamp",
-      "runningTasksEntry": "taskTitle, accountTitle, taskStart, taskRunningDuration, taskRunningMode, instanceUuid, taskUuid, accountUuid, pid",
+      "topLevel": "runningCount (number of running Tasks across all instances), currentPid (process id of the executing Robogator instance), runningTasks (array), timestamp",
+      "runningTasksEntry": "taskTitle, accountTitle, taskStart, taskRunningDuration, taskRunningMode, instanceUuid, taskUuid, accountUuid, pid (process id of the Robogator app instance that started the Task; equal to currentPid for Tasks of the executing instance, different for Tasks started by another instance)",
       "completeness": "The wiki states its example output contains every possible JSON field, so no other fields exist",
       "formats": "taskStart and timestamp are strings in dd.MM.yyyy HH:mm:ss.fff, e.g. 03.12.2026 14:30:27.204. taskRunningDuration is a human-readable string such as 27s or 580ms, not a number, so do not parse it as a TimeSpan. taskRunningMode is a string, e.g. foreground"
     },
-    "uses": "Avoid starting duplicate work when the same Task is already running (compare taskUuid against Script.CurrentTaskUuid while the instanceUuid differs from Script.CurrentInstanceUuid), report what else is running in the Account, or wait for a neighbor Task to finish before continuing",
+    "uses": "Avoid starting duplicate work when the same Task is already running in any instance (compare taskUuid against Script.CurrentTaskUuid while the instanceUuid differs from Script.CurrentInstanceUuid), tell Tasks of the executing instance from Tasks of other instances (compare pid with currentPid), report what else is running in the Account, or wait for a neighbor Task to finish before continuing",
     "chatOutput": "The result can be shown in the Chat as formatted JSON with the ~ marker, see 'chatFormatting.json'",
     "example": "using System.Text.Json;\n\nstring monitorJson = Script.TaskMonitor().ToString();\nusing JsonDocument doc = JsonDocument.Parse(monitorJson);\nJsonElement root = doc.RootElement;\n\nConsole.WriteLine(\"Running Tasks: *\" + root.GetProperty(\"runningCount\").ToString() + \"*\");\nforeach (JsonElement t in root.GetProperty(\"runningTasks\").EnumerateArray())\n{\n    Console.WriteLine(t.GetProperty(\"taskTitle\").GetString() + \" in \" + t.GetProperty(\"accountTitle\").GetString() + \", running \" + t.GetProperty(\"taskRunningDuration\").GetString() + \" (\" + t.GetProperty(\"taskRunningMode\").GetString() + \")\");\n}\nConsole.WriteLine(\"~\" + monitorJson + \"~\");"
-  },  
+  },
   "taskAndAccountLookup": {
     "description": "Look up the title or description of any Task, or the title of any Account, by its uuid. Pairs with the uuid lists neighborTasks, followed and neighborAccounts, and with Script.CurrentTaskUuid and Script.CurrentAccountUuid",
     "source": "New in Robogator 4.2.4 and not yet documented in the wiki. This entry is the reference, do not go looking for an article",
