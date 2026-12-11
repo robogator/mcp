@@ -169,7 +169,7 @@
   },
   "powershell approach": [
     "Execution is handled by the hosted PowerShell SDK 7.6.10. The script runs inside the Robogator host process, not in a separate powershell.exe, so it is PowerShell 7 syntax and PowerShell 7 module compatibility",
-    "THE SINGLE MOST IMPORTANT RULE: every Robogator proprietary variable the script uses (Parameters, Keys, Task and Account context, neighbor and followed Task lists, license days) MUST be declared in ONE param() block on the very first line of the script. Nothing may precede it, not even a comment. Only after that declaration are the variables usable in the lines below. The wiki repeats this sentence in every single PowerShell article: to access Robogator proprietary variables with PowerShell, you have to first initialize all variables on the first line of the script and after that it is possible to access the variables in the underlying script lines",
+    "THE SINGLE MOST IMPORTANT RULE: every Robogator proprietary variable the script uses (Parameters, Keys, Task and Account context, neighbor and followed Task lists, neighbor Account list, license days) MUST be declared in ONE param() block on the very first line of the script. Nothing may precede it, not even a comment. Only after that declaration are the variables usable in the lines below. The wiki repeats this sentence in every single PowerShell article: to access Robogator proprietary variables with PowerShell, you have to first initialize all variables on the first line of the script and after that it is possible to access the variables in the underlying script lines",
     "The variable names inside param() are not free choice. They are bound by name by the host, they are case-sensitive, and the exact spellings are listed under 'robogatorVariables'",
     "The script is a plain script body. Do not wrap the logic in a function that is never called, and do not emit a module manifest",
     "Do not create separate modules for reusable logic. Keep all code inside the single Task script to maximize portability and eliminate dependency headaches. This is the platform's documented best practice",
@@ -185,7 +185,7 @@
   ],
   "robogatorVariables": {
     "description": "Every Robogator value available to a Task script. C# and PowerShell reach the same values, only the way to access them differs. All values are read only",
-    "csharp": "Predefined by the host, no declaration needed. The Task and Account context values are properties on Script, e.g. Script.CurrentTaskUuid. keyDefaultFirst, key[\"name\"], param[\"name\"], neighborTasks, followed and licenseExpiresInDays are used directly by name",
+    "csharp": "Predefined by the host, no declaration needed. The Task and Account context values are properties on Script, e.g. Script.CurrentTaskUuid. keyDefaultFirst, key[\"name\"], param[\"name\"], neighborTasks, neighborAccounts, followed and licenseExpiresInDays are used directly by name",
     "powershell": "Every variable the script uses must be declared in ONE param() block on the very first line, nothing above it. Declare only the variables the script actually uses, comma separated. The names are bound by the host and case-sensitive",
     "powershellCombinedExample": "param($SourceFolder, $keyDefaultFirst, $CurrentTaskTitle, $neighborTasks)",
     "parameters": {
@@ -258,6 +258,14 @@
       "powershellExample": "param($neighborTasks)\nforeach ($uuid in $neighborTasks) {\n    Write-Host $uuid\n}",
       "returns": "array of Task uuid strings: every Task in the Account except the executing Task itself"
     },
+    "neighborAccounts": {
+      "minRobogatorVersion": "4.2.4",
+      "csharp": "neighborAccounts",
+      "csharpExample": "foreach (string uuid in neighborAccounts)\n{\n    Console.WriteLine(uuid);\n}",
+      "powershellDeclaration": "param($neighborAccounts)",
+      "powershellExample": "param($neighborAccounts)\nforeach ($uuid in $neighborAccounts) {\n    Write-Host $uuid\n}",
+      "returns": "array of Account uuid strings: every Account except the Account of the executing Task","
+    },
     "followed": {
       "minRobogatorVersion": "4.2.3",
       "csharp": "followed",
@@ -272,7 +280,7 @@
       "powershellDeclaration": "param($licenseExpiresInDays)",
       "returns": "integer, remaining days on the current Master Plan license, e.g. 21. Always -1 when the Beginner Plan is active"
     },
-    "exactSpelling": "Names are case-sensitive and bound by the host. C#: the context values are uppercase properties on Script (Script.CurrentTaskUuid, Script.CurrentTaskTitle, Script.CurrentAccountUuid, Script.CurrentAccountTitle, Script.CurrentInstanceUuid), while keyDefaultFirst, key, param, neighborTasks, followed and licenseExpiresInDays are lowercase and have no Script prefix. PowerShell: note the lowercase first letter on $keyDefaultFirst, $neighborTasks, $followed and $licenseExpiresInDays, against the uppercase $CurrentTaskUuid, $CurrentTaskTitle, $CurrentAccountUuid, $CurrentAccountTitle, $CurrentInstanceUuid"
+    "exactSpelling": "Names are case-sensitive and bound by the host. C#: the context values are uppercase properties on Script (Script.CurrentTaskUuid, Script.CurrentTaskTitle, Script.CurrentAccountUuid, Script.CurrentAccountTitle, Script.CurrentInstanceUuid), while keyDefaultFirst, key, param, neighborTasks, neighborAccounts, followed and licenseExpiresInDays are lowercase and have no Script prefix. PowerShell: note the lowercase first letter on $keyDefaultFirst, $neighborTasks, $neighborAccounts, $followed and $licenseExpiresInDays, against the uppercase $CurrentTaskUuid, $CurrentTaskTitle, $CurrentAccountUuid, $CurrentAccountTitle, $CurrentInstanceUuid"
   },
   "powershellModules": {
     "description": "How libraries reach a PowerShell Task",
@@ -423,7 +431,35 @@
     "uses": "Avoid starting duplicate work when the same Task is already running (compare taskUuid against Script.CurrentTaskUuid while the instanceUuid differs from Script.CurrentInstanceUuid), report what else is running in the Account, or wait for a neighbor Task to finish before continuing",
     "chatOutput": "The result can be shown in the Chat as formatted JSON with the ~ marker, see 'chatFormatting.json'",
     "example": "using System.Text.Json;\n\nstring monitorJson = Script.TaskMonitor().ToString();\nusing JsonDocument doc = JsonDocument.Parse(monitorJson);\nJsonElement root = doc.RootElement;\n\nConsole.WriteLine(\"Running Tasks: *\" + root.GetProperty(\"runningCount\").ToString() + \"*\");\nforeach (JsonElement t in root.GetProperty(\"runningTasks\").EnumerateArray())\n{\n    Console.WriteLine(t.GetProperty(\"taskTitle\").GetString() + \" in \" + t.GetProperty(\"accountTitle\").GetString() + \", running \" + t.GetProperty(\"taskRunningDuration\").GetString() + \" (\" + t.GetProperty(\"taskRunningMode\").GetString() + \")\");\n}\nConsole.WriteLine(\"~\" + monitorJson + \"~\");"
-  },    
+  },  
+  "taskAndAccountLookup": {
+    "description": "Look up the title or description of any Task, or the title of any Account, by its uuid. Pairs with the uuid lists neighborTasks, followed and neighborAccounts, and with Script.CurrentTaskUuid and Script.CurrentAccountUuid",
+    "source": "New in Robogator 4.2.4 and not yet documented in the wiki. This entry is the reference, do not go looking for an article",
+    "minRobogatorVersion": "4.2.4",
+    "appliesTo": "C# only. No PowerShell equivalent exists, never emit Script.TaskTitle, Script.TaskDescription or Script.AccountTitle in a PowerShell Task. If a Task needs to resolve uuids into titles or descriptions, say so and recommend C#",
+    "methods": {
+      "taskTitle": {
+        "minRobogatorVersion": "4.2.4",
+        "method": "string title = Script.TaskTitle(taskUuid);",
+        "returns": "string, the title of the Task with that uuid"
+      },
+      "taskDescription": {
+        "minRobogatorVersion": "4.2.4",
+        "method": "string description = Script.TaskDescription(taskUuid);",
+        "returns": "string, the description of the Task with that uuid"
+      },
+      "accountTitle": {
+        "minRobogatorVersion": "4.2.4",
+        "method": "string title = Script.AccountTitle(accountUuid);",
+        "returns": "string, the title of the Account with that uuid"
+      }
+    },
+    "signature": "Each method takes one uuid string and returns a string. Synchronous, no await. They are methods called with the uuid in parentheses, unlike the parameterless properties Script.CurrentTaskTitle and Script.CurrentAccountTitle",
+    "currentTaskOrAccount": "For the executing Task and Account, Script.CurrentTaskTitle and Script.CurrentAccountTitle still work and need no lookup. The executing Task's own description is read with Script.TaskDescription(Script.CurrentTaskUuid)",
+    "unknownUuid": "What the methods return or throw for a uuid that does not exist is not documented. Do not rely on a particular result: wrap the call in try/catch and treat a null or empty string as not found. Never pass such a result straight to Console.WriteLine, because an empty Chat message is not allowed",
+    "uses": "Turn the uuid lists from neighborTasks, followed and neighborAccounts into readable Chat output, report which Tasks will run after this one, or pick a neighbor Task by its title or description",
+    "example": "Console.WriteLine(\"Account *\" + Script.CurrentAccountTitle + \"* has these neighbor Accounts:\");\nforeach (string accountUuid in neighborAccounts)\n{\n    string accountTitle = Script.AccountTitle(accountUuid);\n    Console.WriteLine(string.IsNullOrWhiteSpace(accountTitle) ? accountUuid : accountTitle);\n}\n\nforeach (string taskUuid in followed)\n{\n    string taskTitle = Script.TaskTitle(taskUuid);\n    string taskDescription = Script.TaskDescription(taskUuid);\n    string label = string.IsNullOrWhiteSpace(taskTitle) ? taskUuid : taskTitle;\n    if (string.IsNullOrWhiteSpace(taskDescription))\n    {\n        Console.WriteLine(\"Followed by *\" + label + \"*\");\n    }\n    else\n    {\n        Console.WriteLine(\"Followed by *\" + label + \"*: \" + taskDescription);\n    }\n}"
+  },
   "keys": [
     "minRobogatorVersion: 4.2.3",
     "C#: if a single key is needed, use the predefined keyDefaultFirst C# string variable (not a const) to access the required secrets or passwords in the script. If multiple keys are needed, use string key parameter key[\"firstKeyName\"], then string key parameter key[\"secondKeyName\"], and so on. Use this for API keys, passwords, and other secrets",
