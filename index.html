@@ -12,7 +12,7 @@
       "Chat messages are the only output the user sees. C#: Console.WriteLine. PowerShell: Write-Host. Never emit an empty or whitespace-only message; pass an explicit \"\" if a blank line is truly needed",
       "PowerShell Write-Verbose, Write-Debug, Write-Warning and Write-Progress are OFF by default. Never use them for output the user must see",
       "Cancellation must be coded by hand. C#: Script.CancellationCheck() in silent loops. PowerShell: has no equivalent, so emit a Write-Host inside long loops or the Terminate button will not work",
-      "Console.WriteLineError and Script.CancellationCheck are C# only. If the Task needs either, recommend C#",
+      "Console.WriteLineError, Script.CancellationCheck and every Script method (Script.TaskMonitor, Script.Messages, Script.StartTask, Script.StartTaskInNewApp, Script.TerminateApp, Script.ConnectionStringReadOnly, Script.WebViewAsync and the lookups Script.TaskTitle, Script.TaskDescription, Script.AccountTitle, Script.TasksByAccount) are C# only. If the Task needs any of them, recommend C#",
       "Tell the user which Parameters and Keys to create on the Task, named exactly as the script expects",
       "Every script feature carries minRobogatorVersion, the first Robogator version it works in. Tell the user the minimum Robogator version the Task needs, which is the highest minRobogatorVersion among the features it uses. See 'versions'"
     ]
@@ -28,13 +28,13 @@
     "platformPreferenceIsCSharp": "Robogator's own wiki article 'Best practices for PowerShell coding on the Robogator platform' recommends replacing PowerShell code with an equivalent C# implementation for better performance and greater control, and suggests using AI to do the porting. So C# is not only this specification's default, it is the platform's documented recommendation",
     "doNotMix": "One Task is one language. Never emit a C# script that shells out to PowerShell, or a PowerShell script that compiles C#, just to work around a missing feature. Pick the language and stay in it",
     "ifUnclear": "If the user has not said which language and nothing above applies, write C# and mention in one line that a PowerShell version is available on request",
-    "featureGap": "Two Robogator features documented for C# have no PowerShell equivalent: Script.CancellationCheck() and Console.WriteLineError(). If the Task genuinely needs a silent long-running cancellable loop or a Chat message flagged as 'Error occurred in runtime', say so and recommend C#. See 'cancellation' and 'errorLogging'"
+    "featureGap": "These Robogator features documented for C# have no PowerShell equivalent: Script.CancellationCheck(), Console.WriteLineError() and every Script method (Script.TaskMonitor(), Script.Messages(), Script.StartTask(), Script.StartTaskInNewApp(), Script.TerminateApp(), Script.ConnectionStringReadOnly(), Script.WebViewAsync(), Script.TaskTitle(), Script.TaskDescription(), Script.AccountTitle(), Script.TasksByAccount()). If the Task genuinely needs a silent long-running cancellable loop, a Chat message flagged as 'Error occurred in runtime' or one of these Script methods, say so and recommend C#. See 'cancellation', 'errorLogging' and the section of each method"
   },
   "versions": {
     "description": "Version information for this specification. Values under 'robogatorVersion' and every 'minRobogatorVersion' tag refer to the Robogator application, not to .NET, C#, PowerShell or any library",
-    "robogatorVersion": "4.2.3",
+    "robogatorVersion": "4.2.4",
     "robogatorVersionMeaning": "The latest Robogator application version this specification is written for",
-    "runtime": "Robogator 4.2.3 runs every Task, C# and PowerShell alike, inside a host built on .NET 10 (net10.0, exact version under 'dotnetVersion'). Task code may use any .NET 10 base class library API. Do not assume .NET 10 APIs exist on Robogator versions older than 4.2.0",
+    "runtime": "Robogator 4.2.4 runs every Task, C# and PowerShell alike, inside a host built on .NET 10 (net10.0, exact version under 'dotnetVersion'). Task code may use any .NET 10 base class library API. Do not assume .NET 10 APIs exist on Robogator versions older than 4.2.0",
     "csharpLanguageVersion": "C# 14 (LanguageVersion.CSharp14)",
     "minRobogatorVersionTag": "'minRobogatorVersion' on a feature item is the first Robogator version in which that feature works. Script code using it fails on older Robogator versions. In the 'keys' and 'parameters' lists the tag is the first list entry, written as 'minRobogatorVersion: x.y.z'",
     "otherVersions": "dotnetVersion, powerShellSdkVersion, codeLanguageRuntimes and the version of each entry under 'libraries' describe the runtimes and NuGet packages embedded in the Robogator host as of robogatorVersion, not the Robogator application itself"
@@ -166,6 +166,14 @@
       "namespace": "Telegram.Bot",
       "use": "Send and receive messages, files and media through the Telegram Bot API",
       "note": "Bind the bot token via keys, never inline: var bot = new TelegramBotClient(keyDefaultFirst). Method names have no Async suffix (bot.SendMessage(chatId, text), bot.SendDocument(chatId, InputFile.FromStream(stream, \"name.pdf\"))) but still return Tasks, so await them. Types are in Telegram.Bot.Types and enums like ParseMode.Html in Telegram.Bot.Types.Enums. chatId is a long; group and channel IDs are negative. A bot can't message a user until that user has started a chat with it"
+    },
+    "sqlite": {
+      "minRobogatorVersion": "4.2.3",
+      "nuget": "Microsoft.Data.Sqlite",
+      "version": "FILL IN: version shipped with Robogator",
+      "namespace": "Microsoft.Data.Sqlite",
+      "use": "Read Robogator SQLite databases with the connection string from Script.ConnectionStringReadOnly",
+      "note": "Read only. Get the connection string from Script.ConnectionStringReadOnly, see 'readOnlyDatabase'"
     }
   },
   "powershell approach": [
@@ -249,7 +257,7 @@
       "minRobogatorVersion": "4.2.3",
       "csharp": "Script.CurrentInstanceUuid",
       "powershellDeclaration": "param($CurrentInstanceUuid)",
-      "returns": "string, e.g. fbfa8388-7a23-46a9-a318-7f86f4b96955. Identifies the started run, not the Task definition"
+      "returns": "string, e.g. fbfa8388-7a23-46a9-a318-7f86f4b96955. Identifies the started run, not the Task definition. Pass it as InstanceUuid to Script.Messages to read the messages of the own run, see 'messages'"
     },
     "neighborTasks": {
       "minRobogatorVersion": "4.2.3",
@@ -265,7 +273,7 @@
       "csharpExample": "foreach (string uuid in neighborAccounts)\n{\n    Console.WriteLine(uuid);\n}",
       "powershellDeclaration": "param($neighborAccounts)",
       "powershellExample": "param($neighborAccounts)\nforeach ($uuid in $neighborAccounts) {\n    Write-Host $uuid\n}",
-      "returns": "array of Account uuid strings: every Account except the Account of the executing Task","
+      "returns": "array of Account uuid strings: every Account except the Account of the executing Task"
     },
     "followed": {
       "minRobogatorVersion": "4.2.3",
@@ -299,7 +307,7 @@
     "http": "Prefer Invoke-RestMethod and Invoke-WebRequest over constructing HttpClient by hand"
   },
   "chatMessages": {
-    "description": "Robogator Chat messages are another term for console output messages. Console.WriteLine in C# and Write-Host in PowerShell both produce them",
+    "description": "Robogator Chat messages are another term for console output messages. Console.WriteLine in C# and Write-Host in PowerShell both produce them. C# scripts can read the Chat messages of any Task run back as JSON with Script.Messages, see 'messages'",
     "powershell": {
       "minRobogatorVersion": "4.2.3",
       "method": "Write-Host \"Hello World!\"",
@@ -382,7 +390,7 @@
       "example": "using System.Threading;\n\nConsole.WriteLine(\"Long running loop has started\");\nfor (int i = 0; i < 100; i++)\n{\n    Script.CancellationCheck();\n    Thread.Sleep(2000);\n}"
     },
     "powershell": {
-      "noEquivalent": "Script.CancellationCheck() is documented for C# only. The wiki has no PowerShell cancellation article and no PowerShell equivalent exists. Never emit Script.CancellationCheck() in a PowerShell Task and never invent a cmdlet for it",
+      "noEquivalent": "Script.CancellationCheck() is C# only and no PowerShell equivalent exists. Never emit Script.CancellationCheck() in a PowerShell Task and never invent a cmdlet for it",
       "howToMakeLoopsCancellable": "Emit a real Chat message with Write-Host inside the loop, because Chat message creation is the documented cancellation checkpoint. For tight loops, emit on every Nth iteration to avoid flooding the Chat",
       "consequence": "A PowerShell loop that produces no Chat messages is not killable by the Terminate button. If the Task genuinely needs a silent long-running loop, say so in the response and recommend writing that Task in C# instead",
       "example": "param($ItemCount)\n$ErrorActionPreference = 'Stop'\nWrite-Host \"Long running loop has started\"\nfor ($i = 1; $i -le [int]$ItemCount; $i++) {\n    if ($i % 10 -eq 0) { Write-Host \"Processed $i items\" }\n    Start-Sleep -Seconds 2\n}"
@@ -397,10 +405,10 @@
       "tryCatch": "Combine with try/catch so you can track errors even when the Task runs all the way to completion. This lets you record partial failures inside catch blocks while letting the rest of the Task continue",
       "trailStatistic": "Every partial error logged via Console.WriteLineError is counted toward the Trail statistic",
       "finishedTaskState": "If one or more partial errors were logged via Console.WriteLineError, the finished Task state is 'Error occurred in runtime'",
-      "example": "try { Console.WriteLine(\"Processing record\"); /* work that may fail */ } catch (Exception ex) { Console.WriteLineError(\"This is an error: \" + ex.Message); }"
+      "example": "using System;\n\ntry { Console.WriteLine(\"Processing record\"); /* work that may fail */ } catch (Exception ex) { Console.WriteLineError(\"This is an error: \" + ex.Message); }"
     },
     "powershell": {
-      "noEquivalent": "Console.WriteLineError() is documented for C# only. The wiki has no PowerShell error Chat message article and no PowerShell equivalent exists. Never emit Console.WriteLineError in a PowerShell Task",
+      "noEquivalent": "Console.WriteLineError() is C# only and no PowerShell equivalent exists. Never emit Console.WriteLineError in a PowerShell Task",
       "consequence": "A PowerShell Task cannot mark an individual Chat message as 'Error occurred in runtime', so partial failures do not feed the Trail statistic the way they do in C#. If partial-error tracking matters for this Task, say so and recommend C#",
       "whatToDoInstead": "Structure the script with $ErrorActionPreference = 'Stop' plus try/catch around each unit of work. Report the failure from the catch block with a clearly marked Write-Host so it is visible in the Chat regardless of Settings, and keep a failure counter for the closing summary. Write-Warning is not a substitute because warning mode is off by default",
       "example": "param($FolderPath)\n$ErrorActionPreference = 'Stop'\n$failed = 0\nforeach ($file in Get-ChildItem -Path $FolderPath -File) {\n    try {\n        Write-Host \"Processing *$($file.Name)*\"\n        # work that may fail\n    }\n    catch {\n        $failed++\n        Write-Host \"*ERROR* on $($file.Name): $($_.Exception.Message)\"\n    }\n}\nWrite-Host \"Finished with *$failed* failures\""
@@ -415,13 +423,13 @@
     "constraints": "Only opens while Robogator runs in the foreground, otherwise InvalidOperationException, so not for unattended or service runs. Each Task gets its own window. Terminating the Task closes the window and returns Cancelled = true, so no CancellationCheck is needed around it. Secrets come from Keys, and a captured code or token is never written to the Chat",
     "requestOptions": "Exactly one of string Url or string Html must be set, otherwise ArgumentException. Optional, with defaults: bool HtmlAsTempFile false (renders Html from a temp file so a form POST does not carry Origin: null, switch on if the IdP rejects that), string CaptureUrlContains null (substring of the URL to capture, e.g. /oidc/authcode, empty means plain browsing until the user closes it, the timeout expires or the Task is terminated), string[] CaptureMethods {\"POST\"} (null or empty means any method), int TimeoutSeconds 300 (values below 10 are raised to 10), string Title \"Robogator\", int Width 520 (min 320), int Height 760 (min 110), string ProfileName null (throwaway profile deleted afterwards, a name keeps cookies on disk so the next run signs in silently), string[] IntegratedAuthAllowlist null (hosts allowed Windows integrated auth, e.g. *.company.services), string AdditionalBrowserArguments null, bool UseOsSingleSignOn false (signs in to Entra ID with the Windows account (PRT) so the device ID is sent, required for device-based Conditional Access)",
     "result": "bool Captured (check this first), string Url, string Method, string Body (raw body, holds the authorization code in an OIDC flow), IReadOnlyDictionary<string, string> Form (body parsed as form-urlencoded with case insensitive keys, read this instead of Body), bool ClosedByUser, bool TimedOut, bool Cancelled, string Error (set only when the browser process died or a navigation failed). Exactly one of Captured, ClosedByUser, TimedOut and Cancelled is true unless Error is set, so branch on Captured and treat everything else as a failure path",
-    "example": "WebViewResult signIn = await Script.WebViewAsync(new WebViewRequestOptions\n{\n    Html = authRequestHtml,\n    CaptureUrlContains = \"/oidc/authcode\",\n    Title = \"App sign-in\"\n});\n\nif (!signIn.Captured)\n{\n    if (signIn.Cancelled) { throw new OperationCanceledException(\"The sign-in was cancelled\"); }\n    Console.WriteLineError(\"Sign-in did not complete\");\n    return;\n}\n\nstring code = signIn.Form[\"code\"];\nstring returnedState = signIn.Form[\"state\"];"
-  }, 
+    "example": "using System;\n\nWebViewResult signIn = await Script.WebViewAsync(new WebViewRequestOptions\n{\n    Html = authRequestHtml,\n    CaptureUrlContains = \"/oidc/authcode\",\n    Title = \"App sign-in\"\n});\n\nif (!signIn.Captured)\n{\n    if (signIn.Cancelled) { throw new OperationCanceledException(\"The sign-in was cancelled\"); }\n    Console.WriteLineError(\"Sign-in did not complete\");\n    return;\n}\n\nstring code = signIn.Form[\"code\"];\nstring returnedState = signIn.Form[\"state\"];"
+  },
   "taskMonitor": {
     "description": "Check the status of running Tasks from inside a Task script. Returns every Task currently running globally for the executing user, across all running Robogator app instances, not only the instance that runs the script, structured as JSON",
     "source": "https://wiki.robogator.io/check-the-status-of-running-tasks.html",
     "minRobogatorVersion": "4.2.3",
-    "appliesTo": "C# only. The wiki documents it with a C# example and has no PowerShell example. Never emit Script.TaskMonitor() in a PowerShell Task. If a Task needs to inspect running Tasks, say so and recommend C#",
+    "appliesTo": "C# only. No PowerShell equivalent exists, never emit Script.TaskMonitor() in a PowerShell Task. If a Task needs to inspect running Tasks, say so and recommend C#",
     "method": "string monitorJson = Script.TaskMonitor(); Synchronous, no await. Returns a JSON string. Parse it with JsonDocument.Parse and read the fields by name",
     "output": {
       "topLevel": "runningCount (number of running Tasks across all instances), currentPid (process id of the executing Robogator instance), runningTasks (array), timestamp",
@@ -429,15 +437,93 @@
       "completeness": "The wiki states its example output contains every possible JSON field, so no other fields exist",
       "formats": "taskStart and timestamp are strings in dd.MM.yyyy HH:mm:ss.fff, e.g. 03.12.2026 14:30:27.204. taskRunningDuration is a human-readable string such as 27s or 580ms, not a number, so do not parse it as a TimeSpan. taskRunningMode is a string, e.g. foreground"
     },
-    "uses": "Avoid starting duplicate work when the same Task is already running in any instance (compare taskUuid against Script.CurrentTaskUuid while the instanceUuid differs from Script.CurrentInstanceUuid), tell Tasks of the executing instance from Tasks of other instances (compare pid with currentPid), report what else is running in the Account, or wait for a neighbor Task to finish before continuing",
+    "uses": "Avoid starting duplicate work when the same Task is already running in any instance (compare taskUuid against Script.CurrentTaskUuid while the instanceUuid differs from Script.CurrentInstanceUuid), tell Tasks of the executing instance from Tasks of other instances (compare pid with currentPid), report what else is running in the Account, wait for a neighbor Task to finish before continuing, read the messages of a run by passing taskUuid and instanceUuid to Script.Messages (see 'messages'), or close the app instance of a run by passing pid to Script.TerminateApp (see 'terminateApp')",
     "chatOutput": "The result can be shown in the Chat as formatted JSON with the ~ marker, see 'chatFormatting.json'",
-    "example": "using System.Text.Json;\n\nstring monitorJson = Script.TaskMonitor().ToString();\nusing JsonDocument doc = JsonDocument.Parse(monitorJson);\nJsonElement root = doc.RootElement;\n\nConsole.WriteLine(\"Running Tasks: *\" + root.GetProperty(\"runningCount\").ToString() + \"*\");\nforeach (JsonElement t in root.GetProperty(\"runningTasks\").EnumerateArray())\n{\n    Console.WriteLine(t.GetProperty(\"taskTitle\").GetString() + \" in \" + t.GetProperty(\"accountTitle\").GetString() + \", running \" + t.GetProperty(\"taskRunningDuration\").GetString() + \" (\" + t.GetProperty(\"taskRunningMode\").GetString() + \")\");\n}\nConsole.WriteLine(\"~\" + monitorJson + \"~\");"
+    "example": "using System.Text.Json;\n\nstring monitorJson = Script.TaskMonitor();\n\nusing (JsonDocument doc = JsonDocument.Parse(monitorJson))\n{\n    JsonElement root = doc.RootElement;\n\n    Console.WriteLine(\"Running Tasks: *\" + root.GetProperty(\"runningCount\").GetInt32() + \"*\");\n    foreach (JsonElement t in root.GetProperty(\"runningTasks\").EnumerateArray())\n    {\n        Console.WriteLine(t.GetProperty(\"taskTitle\").GetString() + \" in \" + t.GetProperty(\"accountTitle\").GetString() + \", running \" + t.GetProperty(\"taskRunningDuration\").GetString() + \" (\" + t.GetProperty(\"taskRunningMode\").GetString() + \")\");\n    }\n}\nConsole.WriteLine(\"~\" + monitorJson + \"~\");"
+  },
+  "messages": {
+    "description": "Reads all messages (stream links) of one started run of a Task (task instance), also while that run is still going, and returns them as JSON.",
+    "minRobogatorVersion": "4.2.4",
+    "appliesTo": "C# only. No PowerShell equivalent exists, never emit Script.Messages in a PowerShell Task. If a Task needs to read the messages of a Task run, say so and recommend C#",
+    "method": "string json = Script.Messages(taskUuid, instanceUuid); or Script.Messages(taskUuid, instanceUuid, from) to skip messages already read. Synchronous, no await. Returns a JSON string. Parse it with JsonDocument.Parse and read the fields by name",
+    "parameters": {
+      "TaskUuid": "Uuid of the Task whose messages are read.",
+      "InstanceUuid": "Uuid of the started run of that Task (task instance), not of the Robogator app instance (pid). Use Script.CurrentInstanceUuid for the own run, or instanceUuid of an entry in Script.TaskMonitor() for another run.",
+      "From": "Optional. Number of messages to skip. 0 returns all. Pass nextFrom of the previous result to get only newer messages."
+    },
+    "output": {
+      "topLevelFields": {
+        "taskUuid": "The requested Task uuid.",
+        "instanceUuid": "The requested task instance uuid (started run).",
+        "messageCount": "Number of messages in this result (after From).",
+        "nextFrom": "Number of messages of the run so far. Pass it as From in the next call to get only newer messages.",
+        "messages": "Array of messages, oldest first.",
+        "timestamp": "Time of the call, format dd.MM.yyyy HH:mm:ss.fff."
+      },
+      "messageFields": {
+        "type": "One of DEBUG, VERBOSE, INFO, ERROR, ERRORINSCRIPT, ERRORNOTFOUNDSCRIPT, ENDWITHERROR, WARNING, PROGRESS, DONE, CANCELED, AUTOCLEAN.",
+        "created": "ISO date string yyyy-MM-ddTHH:mm:ss.fff, or null if unknown.",
+        "message": "Message text. Line breaks were replaced by spaces when the message was written.",
+        "isFinal": "true for the last message of a run: DONE, ENDWITHERROR, CANCELED or ERRORINSCRIPT."
+      },
+      "completeness": "Only messages of the given run, never of other runs of the same Task. Only complete messages: a message still being written, also by a Task running in another Robogator app instance, is returned in a later call.",
+      "finishedRuns": "A run is finished when a message with isFinal true exists. A run that was terminated or crashed never gets one, so a loop that waits for isFinal must also stop after a maximum time."
+    },
+    "unknownUuid": "Unknown Task or task instance, or missing uuids, return valid JSON with messageCount 0 and an empty messages array, never an error. If From is beyond the end, messages is empty and nextFrom is the real count.",
+    "uses": [
+      "Print or export the messages of another Task run.",
+      "Check after a run whether ERROR messages occurred.",
+      "Follow a running Task run with From and nextFrom and react when it is finished."
+    ],
+    "chatOutput": "Print each message with Console.WriteLine, or the whole result as one formatted block with Console.WriteLine(\"~\" + json + \"~\"). Use Console.WriteLine and not Console.WriteLineError for errors of the other Task, otherwise the own Task is marked as failed.",
+    "example": "using System.Text.Json;\n\nstring json = Script.Messages(param[\"TaskUuid\"], param[\"InstanceUuid\"]);\n\nusing (JsonDocument doc = JsonDocument.Parse(json))\n{\n    JsonElement root = doc.RootElement;\n    Console.WriteLine(\"*\" + root.GetProperty(\"messageCount\").GetInt32() + \" messages*\");\n\n    foreach (JsonElement m in root.GetProperty(\"messages\").EnumerateArray())\n    {\n        Console.WriteLine(m.GetProperty(\"created\").GetString() + \"  *\" + m.GetProperty(\"type\").GetString() + \"*  \" + m.GetProperty(\"message\").GetString());\n    }\n}",
+    "followExample": "using System;\nusing System.Text.Json;\nusing System.Threading;\n\nstring taskUuid = param[\"TaskUuid\"];\nstring instanceUuid = param[\"InstanceUuid\"];\nint from = 0;\nbool finished = false;\n\n// A killed or crashed instance never sends a final message, so always stop after a maximum time\nDateTime stopAt = DateTime.Now.AddHours(1);\n\nwhile (!finished && DateTime.Now < stopAt)\n{\n    Script.CancellationCheck();\n\n    using (JsonDocument doc = JsonDocument.Parse(Script.Messages(taskUuid, instanceUuid, from)))\n    {\n        JsonElement root = doc.RootElement;\n\n        foreach (JsonElement m in root.GetProperty(\"messages\").EnumerateArray())\n        {\n            Console.WriteLine(\"*\" + m.GetProperty(\"type\").GetString() + \"*  \" + m.GetProperty(\"message\").GetString());\n\n            if (m.GetProperty(\"isFinal\").GetBoolean())\n                finished = true;\n        }\n\n        // Next call only returns messages after these\n        from = root.GetProperty(\"nextFrom\").GetInt32();\n    }\n\n    Thread.Sleep(1000);\n}"
+  },
+  "taskStart": {
+    "description": "Starts another Task from inside a script, either in the same Robogator app instance or in a new background app instance.",
+    "minRobogatorVersion": "4.2.3",
+    "appliesTo": "C# only. No PowerShell equivalent exists, never emit Script.StartTask or Script.StartTaskInNewApp in a PowerShell Task. If a Task needs to start another Task, say so and recommend C#",
+    "methods": {
+      "startTask": {
+        "minRobogatorVersion": "4.2.3",
+        "method": "Script.StartTask(taskUuid);",
+        "returns": "Nothing. Starts the Task in the same Robogator app instance, with the running mode of the calling run."
+      },
+      "startTaskInNewApp": {
+        "minRobogatorVersion": "4.2.4",
+        "method": "bool started = Script.StartTaskInNewApp(taskUuid);",
+        "returns": "true when a new background Robogator app instance was started for the Task, false otherwise. true does not mean the Task has finished."
+      }
+    },
+    "signature": "Both take the Task uuid as a string and are synchronous, no await. There is no argument to pass Parameters to the started Task.",
+    "findTheRun": "Neither method returns the task instance uuid of the new run. Find the run in Script.TaskMonitor(): the entry with that taskUuid has instanceUuid (the task instance, for Script.Messages) and pid (the app instance, for Script.TerminateApp). A run started with StartTaskInNewApp has a pid different from currentPid and can take a moment to appear.",
+    "uses": [
+      "Chain Tasks: start the next Task when this one has done its part.",
+      "Run a Task in a separate background app instance."
+    ],
+    "example": "string taskUuid = param[\"TaskUuid\"];\n\n// Same app instance, same running mode as this run (returns nothing)\nScript.StartTask(taskUuid);\nConsole.WriteLine(\"Started *\" + Script.TaskTitle(taskUuid) + \"* in this app instance\");\n\n// New background app instance (true = the new app instance was started)\nif (Script.StartTaskInNewApp(taskUuid))\n    Console.WriteLine(\"Started *\" + Script.TaskTitle(taskUuid) + \"* in a new app instance\");\nelse\n    Console.WriteLineError(\"Could not start a new app instance for \" + taskUuid);"
+  },
+  "terminateApp": {
+    "description": "Closes a Robogator app instance (process) from inside a script.",
+    "minRobogatorVersion": "4.2.4",
+    "appliesTo": "C# only. No PowerShell equivalent exists, never emit Script.TerminateApp in a PowerShell Task. If a Task needs to close a Robogator app instance, say so and recommend C#",
+    "method": "bool marked = Script.TerminateApp(pid);",
+    "parameters": {
+      "Pid": "Process id of a Robogator app instance: pid of an entry in Script.TaskMonitor(), or currentPid for the own app instance. Not a Task uuid and not a task instance uuid."
+    },
+    "returns": "true when the app instance was marked to close, false otherwise.",
+    "behavior": "The app instance is marked as doomed and closes at its next check, not immediately. Tasks still running in it stop with it and may end without a final message (see 'messages').",
+    "ownAppInstance": "Passing currentPid closes the app instance this script runs in, including this script.",
+    "uses": [
+      "Stop a background app instance that was started with Script.StartTaskInNewApp.",
+      "Close app instances that run a Task which must not run twice."
+    ],
+    "example": "using System.Text.Json;\n\nstring taskUuid = param[\"TaskUuid\"];\n\nusing (JsonDocument doc = JsonDocument.Parse(Script.TaskMonitor()))\n{\n    JsonElement root = doc.RootElement;\n    int currentPid = root.GetProperty(\"currentPid\").GetInt32();\n\n    foreach (JsonElement t in root.GetProperty(\"runningTasks\").EnumerateArray())\n    {\n        int pid = t.GetProperty(\"pid\").GetInt32();\n\n        // Only app instances running this Task, never the own app instance\n        if (t.GetProperty(\"taskUuid\").GetString() == taskUuid && pid != currentPid)\n        {\n            bool marked = Script.TerminateApp(pid);\n            Console.WriteLine((marked ? \"Terminating\" : \"Could not terminate\") + \" app instance \" + pid + \" (closes at its next check)\");\n        }\n    }\n}"
   },
   "taskAndAccountLookup": {
-    "description": "Look up the title or description of any Task, or the title of any Account, by its uuid. Pairs with the uuid lists neighborTasks, followed and neighborAccounts, and with Script.CurrentTaskUuid and Script.CurrentAccountUuid",
-    "source": "New in Robogator 4.2.4 and not yet documented in the wiki. This entry is the reference, do not go looking for an article",
+    "description": "Look up the title or description of any Task, the title of any Account, or all Tasks of an Account, by uuid. Pairs with the uuid lists neighborTasks, followed and neighborAccounts, and with Script.CurrentTaskUuid and Script.CurrentAccountUuid",
     "minRobogatorVersion": "4.2.4",
-    "appliesTo": "C# only. No PowerShell equivalent exists, never emit Script.TaskTitle, Script.TaskDescription or Script.AccountTitle in a PowerShell Task. If a Task needs to resolve uuids into titles or descriptions, say so and recommend C#",
+    "appliesTo": "C# only. No PowerShell equivalent exists, never emit Script.TaskTitle, Script.TaskDescription, Script.AccountTitle or Script.TasksByAccount in a PowerShell Task. If a Task needs to resolve uuids into titles or descriptions, or list the Tasks of an Account, say so and recommend C#",
     "methods": {
       "taskTitle": {
         "minRobogatorVersion": "4.2.4",
@@ -453,13 +539,34 @@
         "minRobogatorVersion": "4.2.4",
         "method": "string title = Script.AccountTitle(accountUuid);",
         "returns": "string, the title of the Account with that uuid"
+      },
+      "tasksByAccount": {
+        "minRobogatorVersion": "4.2.4",
+        "method": "string[] taskUuids = Script.TasksByAccount(accountUuid);",
+        "returns": "string[], the uuids of all Tasks of the Account with that uuid"
       }
     },
-    "signature": "Each method takes one uuid string and returns a string. Synchronous, no await. They are methods called with the uuid in parentheses, unlike the parameterless properties Script.CurrentTaskTitle and Script.CurrentAccountTitle",
+    "signature": "Each method takes one uuid string. TaskTitle, TaskDescription and AccountTitle return a string, TasksByAccount returns a string[]. Synchronous, no await. They are methods called with the uuid in parentheses, unlike the parameterless properties Script.CurrentTaskTitle and Script.CurrentAccountTitle",
     "currentTaskOrAccount": "For the executing Task and Account, Script.CurrentTaskTitle and Script.CurrentAccountTitle still work and need no lookup. The executing Task's own description is read with Script.TaskDescription(Script.CurrentTaskUuid)",
-    "unknownUuid": "What the methods return or throw for a uuid that does not exist is not documented. Do not rely on a particular result: wrap the call in try/catch and treat a null or empty string as not found. Never pass such a result straight to Console.WriteLine, because an empty Chat message is not allowed",
-    "uses": "Turn the uuid lists from neighborTasks, followed and neighborAccounts into readable Chat output, report which Tasks will run after this one, or pick a neighbor Task by its title or description",
-    "example": "Console.WriteLine(\"Account *\" + Script.CurrentAccountTitle + \"* has these neighbor Accounts:\");\nforeach (string accountUuid in neighborAccounts)\n{\n    string accountTitle = Script.AccountTitle(accountUuid);\n    Console.WriteLine(string.IsNullOrWhiteSpace(accountTitle) ? accountUuid : accountTitle);\n}\n\nforeach (string taskUuid in followed)\n{\n    string taskTitle = Script.TaskTitle(taskUuid);\n    string taskDescription = Script.TaskDescription(taskUuid);\n    string label = string.IsNullOrWhiteSpace(taskTitle) ? taskUuid : taskTitle;\n    if (string.IsNullOrWhiteSpace(taskDescription))\n    {\n        Console.WriteLine(\"Followed by *\" + label + \"*\");\n    }\n    else\n    {\n        Console.WriteLine(\"Followed by *\" + label + \"*: \" + taskDescription);\n    }\n}"
+    "unknownUuid": "What the methods return or throw for a uuid that does not exist is not documented. Do not rely on a particular result: wrap the call in try/catch and treat a null or empty string, or an empty array, as not found. Never pass such a result straight to Console.WriteLine, because an empty Chat message is not allowed",
+    "uses": "Turn the uuid lists from neighborTasks, followed and neighborAccounts into readable Chat output, report which Tasks will run after this one, or pick a neighbor Task by its title or description, or list all Tasks of the own or a neighbor Account with TasksByAccount",
+    "example": "using System;\n\nConsole.WriteLine(\"Account *\" + Script.CurrentAccountTitle + \"* has these neighbor Accounts:\");\nforeach (string accountUuid in neighborAccounts)\n{\n    string accountTitle = Script.AccountTitle(accountUuid);\n    Console.WriteLine(string.IsNullOrWhiteSpace(accountTitle) ? accountUuid : accountTitle);\n}\n\nforeach (string taskUuid in followed)\n{\n    string taskTitle = Script.TaskTitle(taskUuid);\n    string taskDescription = Script.TaskDescription(taskUuid);\n    string label = string.IsNullOrWhiteSpace(taskTitle) ? taskUuid : taskTitle;\n    if (string.IsNullOrWhiteSpace(taskDescription))\n    {\n        Console.WriteLine(\"Followed by *\" + label + \"*\");\n    }\n    else\n    {\n        Console.WriteLine(\"Followed by *\" + label + \"*: \" + taskDescription);\n    }\n}\n\ntry\n{\n    Console.WriteLine(\"Tasks in Account *\" + Script.CurrentAccountTitle + \"*:\");\n    foreach (string taskUuid in Script.TasksByAccount(Script.CurrentAccountUuid))\n    {\n        string taskTitle = Script.TaskTitle(taskUuid);\n        Console.WriteLine(string.IsNullOrWhiteSpace(taskTitle) ? taskUuid : taskTitle);\n    }\n}\ncatch (Exception ex)\n{\n    Console.WriteLineError(\"Reading the Tasks failed: \" + ex.Message);\n}"
+  },
+  "readOnlyDatabase": {
+    "description": "Gives a script read-only access to a Robogator SQLite database, for example the Trail data of Tasks.",
+    "minRobogatorVersion": "4.2.3",
+    "appliesTo": "C# only. No PowerShell equivalent exists, never emit Script.ConnectionStringReadOnly in a PowerShell Task. If a Task needs to read Robogator data, say so and recommend C#",
+    "method": "string connectionString = Script.ConnectionStringReadOnly(\"data.trail.tasks.db\");",
+    "parameters": {
+      "DbFile": "File name of a Robogator database, for example data.trail.tasks.db. A name, not a path."
+    },
+    "returns": "A SQLite connection string that opens the database read only.",
+    "library": "Use it with Microsoft.Data.Sqlite (SqliteConnection). See 'libraries'.",
+    "readOnly": "The connection can only read. Never write, insert, update or delete.",
+    "uses": [
+      "Report on past runs from the Trail data of Tasks."
+    ],
+    "example": "using Microsoft.Data.Sqlite;\n\nstring connectionString = Script.ConnectionStringReadOnly(\"data.trail.tasks.db\");\n\nusing (SqliteConnection connection = new SqliteConnection(connectionString))\n{\n    connection.Open();\n\n    using (SqliteCommand command = connection.CreateCommand())\n    {\n        // List the tables of the database\n        command.CommandText = \"SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name\";\n\n        using (SqliteDataReader reader = command.ExecuteReader())\n        {\n            while (reader.Read())\n            {\n                Console.WriteLine(reader.GetString(0));\n            }\n        }\n    }\n}"
   },
   "keys": [
     "minRobogatorVersion: 4.2.3",
@@ -493,7 +600,6 @@
     "sitemap": "https://wiki.robogator.io/sitemap.xml",
     "howToUseIt": "Fetch the sitemap to get the full list of article URLs, pick the one whose slug matches the question, then fetch that article. Article URLs are absolute and end in .html, for example https://wiki.robogator.io/create-a-task.html",
     "languagePairs": "Scripting articles exist once per language. The slug ends in -csharp.html or -powershell.html, or in -in-csharp-script.html or -in-powershell-script.html. Fetch the one matching the Task language, never the other one",
-    "ifFetchingIsUnavailable": "Many chat clients cannot fetch a second URL. If the sitemap or an article cannot be retrieved, say so and answer only from this document. Never invent Robogator syntax or behaviour that is not stated here",
-    "knownGaps": "The wiki has no PowerShell article for cancellation or for error Chat messages, because no PowerShell equivalent exists. Do not go looking for one. See 'cancellation' and 'errorLogging'"
+    "ifFetchingIsUnavailable": "Many chat clients cannot fetch a second URL. If the sitemap or an article cannot be retrieved, say so and answer only from this document. Never invent Robogator syntax or behaviour that is not stated here"
   }
 }
