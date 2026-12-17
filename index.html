@@ -5,6 +5,7 @@
     "rules": [
       "Write the Task in C# unless the user asked for PowerShell or only has PowerShell. See 'languageSelection'",
       "C#: NEVER emit a reference directive. No #r, no #:package, no PackageReference, no dotnet add package. A plain using directive is the only permitted form. See 'references'",
+      "C#: there are no implicit usings. Add using System; yourself for types like DateTime, Exception, TimeSpan or Math, and using System.Collections.Generic; for List or Dictionary. Console works without it because Robogator provides its own",
       "Use ONLY the libraries under 'libraries'. If something needed is not there, say so and solve it with standard .NET instead. Never write code against a library that is not listed",
       "PowerShell: every Robogator variable goes in ONE param() block on the very first line, nothing above it, spelled exactly as in 'robogatorVariables'",
       "Secrets come from Keys, never from a Parameter and never hardcoded. C#: keyDefaultFirst or key[\"name\"]. PowerShell: $keyDefaultFirst or $YourKeyName",
